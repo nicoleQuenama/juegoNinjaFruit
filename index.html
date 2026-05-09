@@ -2,12 +2,23 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Ninja Fruit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ninja Fruit Clone</title>
+    
+    <!-- Cargamos la tipografía arcade de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
 </head>
 <body>
-    <script src="EscenaJuego.js"></script>
+    <!-- Este div invisible fuerza al navegador a cargar la fuente antes que el juego -->
+    <div style="font-family: 'Bangers'; visibility: hidden; position: absolute;">preload</div>
+
+    <script src="escenaMenu.js"></script>
+    <script src="escenaJuego.js"></script>
     <script src="main.js"></script>
 </body>
 </html>

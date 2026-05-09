@@ -1,13 +1,14 @@
+// Archivo: EscenaJuego.js
+
 class EscenaJuego extends Phaser.Scene {
     
     constructor() {
-    
-        super({ key: 'EscenaJuego' }); //identificador
+        super({ key: 'EscenaJuego' });
         
-        // Variables de la escena
         this.score = 0;
         this.vidas = 3;
-        this.estado = 'INICIO'; 
+        // El estado ahora arranca directamente en 'JUGANDO'
+        this.estado = 'JUGANDO'; 
         this.arregloVidas = [];
         this.isCortando = false;
 
@@ -19,7 +20,7 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     preload() {
-        // recursos graficos
+        // Carga de recursos
         this.load.image('fondo', 'assets/fondo.png');
         this.load.image('sandia', 'assets/sandia.png');
         this.load.image('sandia_mitad1', 'assets/sandiamitad1.png');
@@ -30,13 +31,15 @@ class EscenaJuego extends Phaser.Scene {
         this.load.image('coco', 'assets/cocos.png');
         this.load.image('coco_mitad1', 'assets/cocMit1.png');
         this.load.image('coco_mitad2', 'assets/cocMit2.png');
-        this.load.image('bomba', 'assets/bomba.png');
+        this.load.image('bomba', 'assets/bomba.jpg');
     }
 
     create() {
+        // Transición de entrada (Fade in de oscuridad a luz)
+        this.cameras.main.fadeIn(500, 0, 0, 0);
+
         this.add.image(400, 300, 'fondo').setScale(1);
 
-        //dibujamos gotitas
         let graficosGotas = this.make.graphics({x: 0, y: 0, add: false});
         graficosGotas.fillStyle(0xffffff);
         graficosGotas.fillCircle(10, 10, 10); 
@@ -44,15 +47,16 @@ class EscenaJuego extends Phaser.Scene {
 
         this.frutas = this.physics.add.group();
 
+        // Interfaz de UI con tipografía Bangers
         this.add.image(40, 40, 'sandia').setScale(0.15); 
         this.scoreText = this.add.text(80, 20, '0', { 
-            fontSize: '45px', fill: '#ffcc00', fontStyle: 'bold', stroke: '#000', strokeThickness: 6 
+            fontFamily: 'Bangers', fontSize: '50px', fill: '#ffcc00', stroke: '#000', strokeThickness: 6 
         });
 
         this.arregloVidas = []; 
         for (let i = 0; i < 3; i++) {
             let equis = this.add.text(650 + (i * 40), 20, 'X', { 
-                fontSize: '40px', fill: '#ffffff', fontStyle: 'bold', stroke: '#000', strokeThickness: 6 
+                fontFamily: 'Bangers', fontSize: '45px', fill: '#ffffff', stroke: '#000', strokeThickness: 6 
             });
             this.arregloVidas.push(equis);
         }
@@ -60,12 +64,13 @@ class EscenaJuego extends Phaser.Scene {
         this.configurarBotones();
         this.configurarEspada();
 
+        // El temporizador ahora arranca activado automáticamente (paused: false)
         this.timerFrutas = this.time.addEvent({
             delay: 1200,
             callback: this.lanzarObjeto,
             callbackScope: this,
             loop: true,
-            paused: true 
+            paused: false 
         });
     }
 
@@ -83,10 +88,10 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     configurarBotones() {
-        //interaccion con los botones
+        // Botón de Pausa (Visible desde el inicio)
         this.btnPausa = this.add.text(400, 30, 'PAUSA', { 
-            fontSize: '25px', fill: '#ffffff', fontStyle: 'bold', stroke: '#000', strokeThickness: 4 
-        }).setOrigin(0.5).setInteractive().setVisible(false);
+            fontFamily: 'Bangers', fontSize: '30px', fill: '#ffffff', stroke: '#000', strokeThickness: 4 
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
         this.btnPausa.on('pointerdown', () => {
             if (this.estado === 'JUGANDO') {
@@ -94,23 +99,14 @@ class EscenaJuego extends Phaser.Scene {
                 this.physics.pause(); 
                 this.timerFrutas.paused = true; 
                 this.btnPausa.setText('REANUDAR');
+                this.btnPausa.setTint(0x00ff00);
             } else if (this.estado === 'PAUSA') {
                 this.estado = 'JUGANDO';
                 this.physics.resume();
                 this.timerFrutas.paused = false;
                 this.btnPausa.setText('PAUSA');
+                this.btnPausa.clearTint();
             }
-        });
-
-        this.btnInicio = this.add.text(400, 300, 'INICIAR JUEGO', { 
-            fontSize: '50px', fill: '#00ff00', fontStyle: 'bold', stroke: '#000', strokeThickness: 8 
-        }).setOrigin(0.5).setInteractive(); 
-
-        this.btnInicio.on('pointerdown', () => {
-            this.estado = 'JUGANDO';
-            this.btnInicio.setVisible(false);
-            this.btnPausa.setVisible(true);
-            this.timerFrutas.paused = false; 
         });
     }
 
@@ -147,7 +143,6 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     lanzarObjeto() {
-        // Generador de entidades físicas con propiedades aleatorias
         let x = Phaser.Math.Between(100, 700);
         let y = 650;
         
@@ -175,7 +170,6 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     revisarCortes() {
-        // Algoritmo de detección de colisiones entre línea geométrica y rectángulos delimitadores
         let objetosArray = this.frutas.getChildren();
         let frutasACortar = [];
         
@@ -261,7 +255,6 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     perderVida() {
-        // Administrador de estado de penalización
         this.vidas--;
         
         if (this.vidas >= 0) {
@@ -276,7 +269,6 @@ class EscenaJuego extends Phaser.Scene {
     }
 
     gameOver() {
-        // Detiene procesos y prepara la escena para reiniciar
         this.estado = 'GAMEOVER';
         this.physics.pause(); 
         this.timerFrutas.paused = true;
@@ -285,15 +277,23 @@ class EscenaJuego extends Phaser.Scene {
         this.cameras.main.flash(800, 255, 0, 0);
 
         this.add.text(400, 250, 'GAME OVER', { 
-            fontSize: '70px', fill: '#ff0000', fontStyle: 'bold', stroke: '#000', strokeThickness: 8 
+            fontFamily: 'Bangers', fontSize: '80px', fill: '#ff0000', stroke: '#000', strokeThickness: 10 
         }).setOrigin(0.5);
 
-        let btnReiniciar = this.add.text(400, 350, 'VOLVER A JUGAR', { 
-            fontSize: '40px', fill: '#ffffff', stroke: '#000', strokeThickness: 6 
-        }).setOrigin(0.5).setInteractive();
+        let btnReiniciar = this.add.text(400, 360, 'VOLVER AL MENU', { 
+            fontFamily: 'Bangers', fontSize: '45px', fill: '#ffffff', stroke: '#000', strokeThickness: 6 
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
+        // Animación hover para el botón de reinicio
+        btnReiniciar.on('pointerover', () => { btnReiniciar.setTint(0x00ff00); });
+        btnReiniciar.on('pointerout', () => { btnReiniciar.clearTint(); });
+
+        // Al perder, en lugar de recargar la página, te devuelve al menú principal
         btnReiniciar.on('pointerdown', () => {
-            this.scene.restart(); 
+            this.cameras.main.fade(500, 0, 0, 0);
+            this.cameras.main.once('camerafadeoutcomplete', () => {
+                this.scene.start('EscenaMenu'); 
+            });
         });
     }
 }

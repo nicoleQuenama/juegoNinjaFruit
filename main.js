@@ -14,7 +14,6 @@ const config = {
             debug: false
         }
     },
-    // Añadimos ambas escenas aquí. La primera (EscenaMenu) arranca automáticamente.
     scene: [EscenaMenu, EscenaJuego] 
 };
 
